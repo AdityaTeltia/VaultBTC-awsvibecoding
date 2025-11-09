@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaultBTC - Bitcoin DeFi Aggregator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0A0B0D;
+            --bg-secondary: #13141A;
+            --bg-card: #1A1B23;
+            --accent: #3B82F6;
+            --accent-hover: #2563EB;
+            --accent-light: rgba(59, 130, 246, 0.1);
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --text-primary: #FFFFFF;
+            --text-secondary: #9CA3AF;
+            --border: rgba(255, 255, 255, 0.06);
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-symbol {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .network-badge {
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .wallet-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .wallet-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .wallet-connected {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            font-family: 'Monaco', monospace;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #FFFFFF 0%, #9CA3AF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Stats Grid */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px var(--shadow);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.95rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        .stat-info {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Main Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+        }
+
+        .card-header {
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .input-label-left {
+            color: var(--text-primary);
+        }
+
+        .input-label-right {
+            color: var(--text-secondary);
+        }
+
+        .input-wrapper {
+            position: relative;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent);
+            background: var(--bg-primary);
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.4;
+        }
+
+        .input-token {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 1rem;
+            margin-left: 1rem;
+        }
+
+        .max-btn {
+            background: var(--accent-light);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            margin-right: 1rem;
+        }
+
+        .max-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1.25rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            letter-spacing: 0.01em;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: var(--accent-light);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .info-box-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+
+        /* Transaction Feedback */
+        .tx-feedback {
+            display: none;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .tx-feedback.show {
+            display: block;
+        }
+
+        .tx-feedback.success {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .tx-feedback.error {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .tx-feedback.pending {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .tx-hash {
+            font-family: 'Monaco', monospace;
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-top: 0.5rem;
+            word-break: break-all;
+        }
+
+        /* Strategies */
+        .strategies {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .strategy {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .strategy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .strategy-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .strategy-apy {
+            background: var(--success);
+            color: var(--bg-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .strategy-allocation {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transition: width 0.3s;
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .strategies {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 2rem 1rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* APY Badge */
+        .apy-badge {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: var(--success);
+            color: var(--bg-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        /* Full width card */
+        .card-full {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="logo">
+                <div class="logo-symbol">₿</div>
+                <span>VaultBTC</span>
+            </div>
+            <div class="nav-right">
+                <div class="network-badge">Localhost</div>
+                <div id="connectSection">
+                    <button class="wallet-btn" onclick="connectWallet()">
+                        Connect Wallet
+                    </button>
+                </div>
+                <div id="walletSection" class="hidden">
+                    <div class="wallet-connected" id="walletAddress">0x0000...0000</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Hero -->
+        <div class="hero" id="heroSection">
+            <h1>Bitcoin Yield Optimization</h1>
+            <p>Earn yield on your Bitcoin with automated strategy allocation and liquidation protection</p>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="hidden">
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Wallet Balance</div>
+                    <div class="stat-value" id="vaultBTCBalance">0.00</div>
+                    <div class="stat-info">Available to deposit</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">Total Deposited</div>
+                    <div class="stat-value" id="depositedAmount">0.00</div>
+                    <div class="stat-info">Your principal</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">Position Value</div>
+                    <div class="stat-value" id="positionValue">0.00</div>
+                    <div class="stat-change" id="yieldChange">+0.00%</div>
+                    <div class="stat-info">Yield: <span style="color: var(--success)" id="yieldEarned">+0.00</span></div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">Current APY</div>
+                    <div class="stat-value">8.24<span style="font-size: 1.5rem;">%</span></div>
+                    <div class="stat-info">Projected annual return</div>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="grid">
+                <!-- Deposit -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Deposit</div>
+                        <div class="card-subtitle">Start earning yield on your vaultBTC</div>
+                    </div>
+                    <div class="apy-badge">8.24% APY</div>
+                    
+                    <div class="info-box">
+                        <div class="info-box-title">🛡️ Safety First</div>
+                        20% safety buffer + automated rebalancing prevents liquidation
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">
+                            <span class="input-label-left">Amount</span>
+                            <span class="input-label-right">Balance: <span id="depositBalance">0.00</span></span>
+                        </div>
+                        <div class="input-wrapper">
+                            <input type="number" id="depositAmount" placeholder="0.0" step="0.01" min="0">
+                            <button class="max-btn" onclick="setMaxDeposit()">MAX</button>
+                            <span class="input-token">vaultBTC</span>
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="deposit()">
+                        Deposit & Earn
+                    </button>
+                    <div id="depositFeedback" class="tx-feedback"></div>
+                </div>
+
+                <!-- Withdraw -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Withdraw</div>
+                        <div class="card-subtitle">Withdraw your position anytime</div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">
+                            <span class="input-label-left">Shares</span>
+                            <span class="input-label-right">Your shares: <span id="withdrawBalance">0.00</span></span>
+                        </div>
+                        <div class="input-wrapper">
+                            <input type="number" id="withdrawAmount" placeholder="0.0" step="0.01" min="0">
+                            <button class="max-btn" onclick="setMaxWithdraw()">MAX</button>
+                            <span class="input-token">shares</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success" onclick="withdraw()">
+                        Withdraw
+                    </button>
+                    <div id="withdrawFeedback" class="tx-feedback"></div>
+                </div>
+            </div>
+
+            <!-- Strategies -->
+            <div class="card card-full">
+                <div class="card-header">
+                    <div class="card-title">Active Strategies</div>
+                    <div class="card-subtitle">Your funds are distributed across these strategies</div>
+                </div>
+                
+                <div class="strategies">
+                    <div class="strategy">
+                        <div class="strategy-header">
+                            <span class="strategy-name">🏦 Aave Lending</span>
+                            <span class="strategy-apy">5.2%</span>
+                        </div>
+                        <div class="strategy-allocation">Allocation: 40%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 40%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="strategy">
+                        <div class="strategy-header">
+                            <span class="strategy-name">🦄 Uniswap V3</span>
+                            <span class="strategy-apy">12.8%</span>
+                        </div>
+                        <div class="strategy-allocation">Allocation: 40%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 40%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="strategy">
+                        <div class="strategy-header">
+                            <span class="strategy-name">🛡️ Safety Buffer</span>
+                            <span class="strategy-apy" style="background: var(--warning)">Liquid</span>
+                        </div>
+                        <div class="strategy-allocation">Allocation: 20%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 20%; background: var(--warning)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency -->
+            <div class="card card-full">
+                <div class="card-header">
+                    <div class="card-title">Emergency Withdrawal</div>
+                    <div class="card-subtitle">Instantly withdraw all funds bypassing normal flow</div>
+                </div>
+                
+                <button class="btn btn-danger" onclick="emergencyWithdraw()">
+                    Emergency Withdraw All
+                </button>
+                <div id="emergencyFeedback" class="tx-feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js" 
+            type="application/javascript"
+            crossorigin="anonymous"></script>
+    
+    <script>
+        window.addEventListener('DOMContentLoaded', (event) => {
+            if (typeof ethers === 'undefined') {
+                console.error('Primary ethers.js CDN failed, loading fallback...');
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/ethers@5.7.2/dist/ethers.umd.min.js';
+                script.onload = () => console.log('Ethers.js loaded from fallback CDN');
+                document.head.appendChild(script);
+            } else {
+                console.log('Ethers.js loaded successfully');
+            }
+        });
+    </script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
