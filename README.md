@@ -20,8 +20,7 @@ Accept Bitcoin staked through **Babylon Protocol** and automatically optimize yi
 ---
 
 ## 🏗️ Architecture
-
-
+<img width="845" height="907" alt="image" src="https://github.com/user-attachments/assets/efae1410-7502-485a-9a2c-661b842ffe49" />
 
 ---
 
@@ -119,18 +118,6 @@ function rebalance() external {
 
 ---
 
-## 📊 Project Stats
-
-```
-Smart Contracts:  307 lines
-Tests:            9/9 passing (100%)
-Frontend:         Professional UI
-Gas Cost:         ~150k per deposit
-Time to Deploy:   < 5 minutes
-```
-
----
-
 ## 🛣️ Production Roadmap
 
 **Phase 1** (Week 1-2): Integrate real Aave/Uniswap strategies  
@@ -152,7 +139,6 @@ Time to Deploy:   < 5 minutes
 
 ## 📖 Documentation
 
-- **ARCHITECTURE.md** - 13 detailed Mermaid diagrams
 - **contracts/** - Babylon-ready smart contracts
 - **test/** - Comprehensive test suite
 - **frontend/** - Modern web interface
@@ -163,7 +149,6 @@ Time to Deploy:   < 5 minutes
 
 - [Babylon Protocol](https://babylonchain.io)
 - [DoraHacks Bounty](https://dorahacks.io/hackathon/bounty/1302)
-- [Architecture Diagrams](./ARCHITECTURE.md)
 
 ---
 
